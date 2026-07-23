@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Capturewell",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "description": "Capture the current tab with Capturewell.",
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": {
+      "16": "capturewell-icon-16.png",
+      "32": "capturewell-icon-32.png"
+    },
+    "default_title": "Capture with Capturewell",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "alarms", "storage"],
+  "host_permissions": ["https://api.capturewell.app/*"]
+}

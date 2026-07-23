@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Capturewell</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <a
+        class="brand"
+        href="https://capturewell.app/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <img src="capturewell-logo.svg" alt="Capturewell" />
+      </a>
+
+      <section id="setup-view" class="view setup">
+        <div>
+          <h1>Capture any page in a click.</h1>
+          <p class="lede">Enter your Capturewell API token to get started.</p>
+        </div>
+
+        <form id="setup-form" class="stack">
+          <label>
+            <span>API token</span>
+            <input
+              id="token"
+              name="token"
+              type="password"
+              placeholder="cw_••••••••••••••••"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+          </label>
+
+          <p class="privacy-note">
+            Your token stays in this browser and is only sent to Capturewell.
+          </p>
+
+          <button id="connect-button" class="button primary" type="submit">
+            Connect
+          </button>
+          <p id="setup-status" class="message" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="capture-view" class="view" hidden>
+        <section class="tab-card" aria-label="Current page">
+          <span id="tab-url"></span>
+        </section>
+
+        <form id="capture-form" class="stack">
+          <div class="form-grid">
+            <label>
+              <span>Format</span>
+              <select id="format" name="format">
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+                <option value="webp">WebP</option>
+                <option value="avif">AVIF</option>
+                <option value="pdf">PDF</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Viewport</span>
+              <select id="preset" name="preset">
+                <option value="desktop">Desktop · 1440×900</option>
+                <option value="desktop_hd">Desktop HD · 1920×1080</option>
+                <option value="laptop">Laptop · 1366×768</option>
+                <option value="tablet">Tablet · 768×1024</option>
+                <option value="tablet_landscape">
+                  Tablet landscape · 1024×768
+                </option>
+                <option value="iphone_16">iPhone 16 · 393×852</option>
+                <option value="pixel_10">Pixel 10 · 412×915</option>
+                <option value="social_card">Social card · 1200×630</option>
+                <option value="open_graph">Open Graph · 1200×630</option>
+                <option value="custom">Custom size</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="custom-viewport" class="form-grid" hidden>
+            <label>
+              <span>Width</span>
+              <input
+                id="viewport-width"
+                name="viewport_width"
+                type="number"
+                value="1440"
+                min="320"
+                max="3840"
+                required
+              />
+            </label>
+            <label>
+              <span>Height</span>
+              <input
+                id="viewport-height"
+                name="viewport_height"
+                type="number"
+                value="900"
+                min="240"
+                max="2160"
+                required
+              />
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle">
+              <input id="full-page" name="full_page" type="checkbox" />
+              <span>Full page</span>
+            </label>
+            <label class="toggle">
+              <input id="dark-mode" name="dark_mode" type="checkbox" />
+              <span>Dark mode</span>
+            </label>
+          </div>
+
+          <details>
+            <summary>Advanced options</summary>
+            <div class="advanced stack">
+              <div class="form-grid">
+                <label id="quality-field" hidden>
+                  <span>Quality</span>
+                  <input
+                    id="quality"
+                    name="quality"
+                    type="number"
+                    value="82"
+                    min="1"
+                    max="100"
+                  />
+                </label>
+
+                <label id="density-field">
+                  <span>Pixel density</span>
+                  <select id="density" name="device_scale_factor">
+                    <option value="preset">Device default</option>
+                    <option value="1">1×</option>
+                    <option value="2">2×</option>
+                    <option value="3">3×</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  <span>Delay (ms)</span>
+                  <input
+                    id="delay"
+                    name="delay_ms"
+                    type="number"
+                    value="0"
+                    min="0"
+                    max="10000"
+                  />
+                </label>
+                <label>
+                  <span>Timeout (ms)</span>
+                  <input
+                    id="timeout"
+                    name="timeout_ms"
+                    type="number"
+                    value="30000"
+                    min="1000"
+                    max="60000"
+                  />
+                </label>
+              </div>
+
+              <label>
+                <span>Wait until</span>
+                <select id="wait-until" name="wait_until">
+                  <option value="networkidle2">Network mostly idle</option>
+                  <option value="networkidle0">Network fully idle</option>
+                  <option value="load">Page loaded</option>
+                  <option value="domcontentloaded">DOM ready</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Wait for CSS selector</span>
+                <input
+                  id="wait-selector"
+                  name="wait_for_selector"
+                  type="text"
+                  maxlength="500"
+                  placeholder="#content, .chart, …"
+                  spellcheck="false"
+                />
+              </label>
+
+              <label class="toggle">
+                <input
+                  id="reduced-motion"
+                  name="reduced_motion"
+                  type="checkbox"
+                  checked
+                />
+                <span>Prefer reduced motion</span>
+              </label>
+
+              <label class="toggle">
+                <input
+                  id="remove-branding"
+                  name="remove_branding"
+                  type="checkbox"
+                />
+                <span>Remove Capturewell branding</span>
+              </label>
+
+              <label id="watermark-field">
+                <span>Custom watermark</span>
+                <select id="watermark" name="watermark_id" disabled>
+                  <option value="">No custom watermark</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Capture recipe</span>
+                <select id="recipe" name="recipe_id">
+                  <option value="">No recipe</option>
+                </select>
+              </label>
+
+              <label class="toggle">
+                <input id="webhook" name="webhook" type="checkbox" />
+                <span>Send configured webhook</span>
+              </label>
+
+              <label>
+                <span>Customer storage delivery URL</span>
+                <input
+                  id="delivery-url"
+                  name="delivery_url"
+                  type="url"
+                  maxlength="2048"
+                  placeholder="https://storage.example.com/…"
+                />
+              </label>
+            </div>
+          </details>
+
+          <p
+            id="credit-estimate"
+            class="message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <button id="capture-button" class="button primary" type="submit">
+            Capture current page
+          </button>
+          <p id="capture-status" class="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <section
+          id="result"
+          class="result"
+          aria-label="Latest capture"
+          aria-live="polite"
+          hidden
+        >
+          <div class="result-heading">
+            <strong id="result-status">Queued</strong>
+            <span id="result-credits" class="result-credit"></span>
+            <button id="clear-result" class="result-clear" type="button">
+              Clear
+            </button>
+          </div>
+          <p id="result-meta" class="result-meta"></p>
+          <img id="result-image" alt="" hidden />
+          <p id="result-error" class="message error"></p>
+          <div id="result-actions" class="result-actions" hidden>
+            <a id="open-result" class="button secondary" target="_blank" rel="noreferrer">
+              Open
+            </a>
+            <a id="download-result" class="button primary" target="_blank" rel="noreferrer">
+              Download
+            </a>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="popup.mjs"></script>
+  </body>
+</html>
