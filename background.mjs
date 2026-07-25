@@ -1,6 +1,7 @@
 const API_ENDPOINT = "https://api.capturewell.app/v1";
 const POLL_ALARM = "capturewell-poll";
 const TERMINAL_STATUSES = new Set(["completed", "failed"]);
+const webext = globalThis.browser ?? globalThis.chrome;
 let checkRequest = 0;
 
 export function badgeForStatus(status) {
@@ -19,26 +20,26 @@ async function setBadge(status) {
   const badge = badgeForStatus(status);
 
   await Promise.all([
-    chrome.action.setBadgeText({ text: badge.text }),
-    chrome.action.setBadgeBackgroundColor({ color: badge.color }),
+    webext.action.setBadgeText({ text: badge.text }),
+    webext.action.setBadgeBackgroundColor({ color: badge.color }),
   ]);
 }
 
 async function schedulePoll() {
-  await chrome.alarms.create(POLL_ALARM, { delayInMinutes: 0.5 });
+  await webext.alarms.create(POLL_ALARM, { delayInMinutes: 0.5 });
 }
 
 async function checkCapture() {
   const request = ++checkRequest;
-  const { connection, lastCapture } = await chrome.storage.local.get([
+  const { connection, lastCapture } = await webext.storage.local.get([
     "connection",
     "lastCapture",
   ]);
 
   if (!connection?.token || !lastCapture?.id) {
     await Promise.all([
-      chrome.alarms.clear(POLL_ALARM),
-      chrome.action.setBadgeText({ text: "" }),
+      webext.alarms.clear(POLL_ALARM),
+      webext.action.setBadgeText({ text: "" }),
     ]);
     return;
   }
@@ -73,7 +74,7 @@ async function checkCapture() {
   if (!response.ok) {
     if ([401, 403, 404].includes(response.status)) {
       await setBadge("failed");
-      await chrome.alarms.clear(POLL_ALARM);
+      await webext.alarms.clear(POLL_ALARM);
     } else {
       await schedulePoll();
     }
@@ -98,14 +99,14 @@ async function checkCapture() {
   await setBadge(capture.status);
 
   if (TERMINAL_STATUSES.has(capture.status)) {
-    await chrome.alarms.clear(POLL_ALARM);
+    await webext.alarms.clear(POLL_ALARM);
   } else {
     await schedulePoll();
   }
 }
 
-if (globalThis.chrome?.alarms) {
-  chrome.storage.onChanged.addListener((changes, area) => {
+if (webext?.alarms) {
+  webext.storage.onChanged.addListener((changes, area) => {
     if (
       area === "local" &&
       ("connection" in changes || "lastCapture" in changes)
@@ -114,12 +115,12 @@ if (globalThis.chrome?.alarms) {
     }
   });
 
-  chrome.alarms.onAlarm.addListener((alarm) => {
+  webext.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === POLL_ALARM) {
       void checkCapture();
     }
   });
 
-  chrome.runtime.onInstalled.addListener(() => void checkCapture());
-  chrome.runtime.onStartup.addListener(() => void checkCapture());
+  webext.runtime.onInstalled.addListener(() => void checkCapture());
+  webext.runtime.onStartup.addListener(() => void checkCapture());
 }

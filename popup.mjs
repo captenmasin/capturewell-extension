@@ -2,6 +2,7 @@ const DEFAULT_ENDPOINT = "https://api.capturewell.app/v1";
 const LOSSY_FORMATS = new Set(["jpeg", "webp", "avif"]);
 const TERMINAL_STATUSES = new Set(["completed", "failed"]);
 const number = new Intl.NumberFormat();
+const webext = globalThis.browser ?? globalThis.chrome;
 
 let connection;
 let currentTab;
@@ -57,15 +58,17 @@ export function buildCapturePayload(values, url) {
     payload.recipe_id = values.recipeId;
   }
 
-  if (values.webhook) {
-    payload.webhook = true;
-  }
-
-  if (values.deliveryUrl.trim()) {
-    payload.delivery_url = values.deliveryUrl.trim();
-  }
-
   return payload;
+}
+
+export function creditLabel(account) {
+  const credits = account?.credits?.total_available;
+
+  if (!Number.isFinite(credits)) {
+    return "";
+  }
+
+  return `${number.format(credits)} ${credits === 1 ? "credit" : "credits"} available`;
 }
 
 function element(id) {
@@ -172,6 +175,10 @@ async function loadResources() {
   updateOptionVisibility();
 }
 
+async function loadAccount() {
+  setMessage("credit-balance", creditLabel(await api("account")));
+}
+
 function showSetup(error = "") {
   element("capture-view").hidden = true;
   element("setup-view").hidden = false;
@@ -227,14 +234,12 @@ function captureValues() {
     timeout: element("timeout").value,
     waitUntil: element("wait-until").value,
     waitSelector: element("wait-selector").value,
-    deliveryUrl: element("delivery-url").value,
     watermarkId: element("watermark").value,
     recipeId: element("recipe").value,
     fullPage: element("full-page").checked,
     darkMode: element("dark-mode").checked,
     reducedMotion: element("reduced-motion").checked,
     removeBranding: element("remove-branding").checked,
-    webhook: element("webhook").checked,
   };
 }
 
@@ -368,7 +373,7 @@ async function clearResult() {
   element("result").hidden = true;
   element("result-image").removeAttribute("src");
   setMessage("capture-status", "");
-  await chrome.storage.local.remove("lastCapture");
+  await webext.storage.local.remove("lastCapture");
 }
 
 async function resumeLastCapture(lastCapture) {
@@ -386,7 +391,7 @@ async function resumeLastCapture(lastCapture) {
       });
     }
   } catch {
-    await chrome.storage.local.remove("lastCapture");
+    await webext.storage.local.remove("lastCapture");
   }
 }
 
@@ -411,8 +416,8 @@ async function connect(event) {
 
   try {
     connection = candidate;
-    await api("screenshots");
-    await chrome.storage.local.set({ connection });
+    await loadAccount();
+    await webext.storage.local.set({ connection });
     showCapture();
     void loadResources();
     void updateEstimate();
@@ -442,7 +447,8 @@ async function captureCurrentPage(event) {
         buildCapturePayload(captureValues(), currentTab.url),
       ),
     });
-    await chrome.storage.local.set({
+    void loadAccount().catch(() => {});
+    await webext.storage.local.set({
       lastCapture: { id: capture.id },
     });
     renderCapture(capture);
@@ -471,14 +477,14 @@ async function boot() {
     updateOptionVisibility,
   );
   element("clear-result").addEventListener("click", clearResult);
-  [currentTab] = await chrome.tabs.query({
+  [currentTab] = await webext.tabs.query({
     active: true,
     currentWindow: true,
   });
   updateCurrentTab();
   updateOptionVisibility();
 
-  const stored = await chrome.storage.local.get(["connection", "lastCapture"]);
+  const stored = await webext.storage.local.get(["connection", "lastCapture"]);
 
   if (!stored.connection) {
     showSetup();
@@ -489,7 +495,7 @@ async function boot() {
   element("token").value = connection.token;
 
   try {
-    await api("screenshots");
+    await loadAccount();
     showCapture();
     void loadResources();
     void updateEstimate();
@@ -499,6 +505,6 @@ async function boot() {
   }
 }
 
-if (typeof document !== "undefined" && globalThis.chrome?.tabs?.query) {
+if (typeof document !== "undefined" && webext?.tabs?.query) {
   void boot();
 }

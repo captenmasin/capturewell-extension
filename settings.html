@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Capturewell settings</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="settings-page">
+    <main class="shell settings-shell">
+      <header class="brand">
+        <a
+          class="brand-home"
+          href="https://capturewell.app/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <img src="capturewell-logo.svg" alt="Capturewell" />
+        </a>
+      </header>
+
+      <section class="view setup">
+        <div>
+          <span class="eyebrow">Settings</span>
+          <h1>Browser settings</h1>
+          <p class="lede">Manage Capturewell on this browser.</p>
+        </div>
+
+        <section class="settings-card" aria-labelledby="token-heading">
+          <div class="settings-row">
+            <div>
+              <h2 id="token-heading">API token</h2>
+              <p id="token-description" class="privacy-note">
+                Manage the API token saved in this browser.
+              </p>
+            </div>
+            <button
+              id="forget-token"
+              class="button secondary"
+              type="button"
+              hidden
+            >
+              Forget API token
+            </button>
+          </div>
+
+          <form id="token-form" class="stack" hidden>
+            <label>
+              <span>API token</span>
+              <input
+                id="settings-token"
+                name="token"
+                type="password"
+                placeholder="cw_••••••••••••••••"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+            </label>
+            <button
+              id="save-token"
+              class="button primary"
+              type="submit"
+            >
+              Save API token
+            </button>
+          </form>
+        </section>
+
+        <p
+          id="settings-status"
+          class="message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+    </main>
+
+    <script type="module" src="settings.mjs"></script>
+  </body>
+</html>

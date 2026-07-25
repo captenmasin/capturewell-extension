@@ -1,10 +1,30 @@
 {
   "manifest_version": 3,
   "name": "Capturewell",
-  "version": "0.1.0",
-  "minimum_chrome_version": "120",
-  "description": "Capture the current tab with Capturewell.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "121",
+  "description": "Capture the current page as PNG, JPEG, WebP, AVIF, or PDF with Capturewell—right from your browser.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "capturewell@capturewell.app",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "authenticationInfo",
+          "browsingActivity",
+          "websiteContent"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "capturewell-icon-16.png",
+    "32": "capturewell-icon-32.png",
+    "48": "capturewell-icon-48.png",
+    "128": "capturewell-icon-128.png"
+  },
   "background": {
+    "scripts": ["background.mjs"],
     "service_worker": "background.mjs",
     "type": "module"
   },
@@ -15,6 +35,10 @@
     },
     "default_title": "Capture with Capturewell",
     "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
   },
   "permissions": ["activeTab", "alarms", "storage"],
   "host_permissions": ["https://api.capturewell.app/*"]

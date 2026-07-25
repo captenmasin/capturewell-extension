@@ -8,14 +8,24 @@
   </head>
   <body>
     <main class="shell">
-      <a
-        class="brand"
-        href="https://capturewell.app/"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <img src="capturewell-logo.svg" alt="Capturewell" />
-      </a>
+      <header class="brand">
+        <a
+          class="brand-home"
+          href="https://capturewell.app/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <img src="capturewell-logo.svg" alt="Capturewell" />
+        </a>
+        <a
+          class="settings-link"
+          href="settings.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Settings
+        </a>
+      </header>
 
       <section id="setup-view" class="view setup">
         <div>
@@ -38,7 +48,9 @@
           </label>
 
           <p class="privacy-note">
-            Your token stays in this browser and is only sent to Capturewell.
+            Your API token is stored in this browser and sent only to
+            Capturewell. When connected, the current page URL and capture
+            options are sent to Capturewell for estimates and captures.
           </p>
 
           <button id="connect-button" class="button primary" type="submit">
@@ -52,6 +64,7 @@
         <section class="tab-card" aria-label="Current page">
           <span id="tab-url"></span>
         </section>
+        <p id="credit-balance" class="message" role="status"></p>
 
         <form id="capture-form" class="stack">
           <div class="form-grid">
@@ -228,22 +241,6 @@
                 <select id="recipe" name="recipe_id">
                   <option value="">No recipe</option>
                 </select>
-              </label>
-
-              <label class="toggle">
-                <input id="webhook" name="webhook" type="checkbox" />
-                <span>Send configured webhook</span>
-              </label>
-
-              <label>
-                <span>Customer storage delivery URL</span>
-                <input
-                  id="delivery-url"
-                  name="delivery_url"
-                  type="url"
-                  maxlength="2048"
-                  placeholder="https://storage.example.com/…"
-                />
               </label>
             </div>
           </details>
